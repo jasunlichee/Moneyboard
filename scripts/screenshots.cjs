@@ -10,23 +10,35 @@ async function yearChart(browser){
  await page.click('[data-setup="close"]')
  await page.click('#theme')
  await page.evaluate(()=>{
-  // Reproducible demo purchases with monthly bills and seasonal expenses.
-  let seed=727
+  // Seeded so the README can be regenerated without a real statement library.
+  let seed=4831
   const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
-  const rows=[],categories=['Dining','Groceries','Shopping','Entertainment','Transport','Health']
+  const between=(min,max)=>min+Math.floor(random()*(max-min+1))
+  const pick=items=>items[between(0,items.length-1)]
+  const rows=[],everyday=['Dining','Groceries','Shopping','Entertainment','Transport','Health']
+  const bills=Array.from({length:12},()=>({
+   housing:between(1,6),utilities:between(8,15),transport:between(16,23),
+   activity:0.65+random()*0.8
+  }))
+  const trips=[between(25,63),between(115,149),between(183,225),between(285,335)]
   for(let i=0;i<365;i++){
-   const date=new Date(Date.UTC(2026,0,i+1)).toISOString().slice(0,10)
-   const day=Number(date.slice(-2))
+   const today=new Date(Date.UTC(2026,0,i+1))
+   const date=today.toISOString().slice(0,10),day=today.getUTCDate()
+   const plan=bills[today.getUTCMonth()]
+   const weekend=[0,6].includes(today.getUTCDay())
+   const traveling=trips.some(start=>i>=start&&i<start+8)
    const add=(cat,amount)=>rows.push({date,name:'Demo '+cat,cat,amount})
-   if(day===3)add('Housing',165000)
-   if(day===17)add('Transport',39000)
-   if(day===9)add('Utilities',Math.round(8500+random()*9500))
-   const count=Math.floor(random()*5)
-   for(let j=0;j<count;j++)add(categories[Math.floor(random()*categories.length)],Math.round(450+random()**2*10400))
-   if(random()<0.09)add('Shopping',Math.round(13000+random()*43000))
-   if([33,97,157,161,164,169,221,282,329,348].includes(i)){
-    add('Travel',Math.round(49000+random()*85000))
-    add('Entertainment',Math.round(8500+random()*38000))
+   if(day===plan.housing)add('Housing',between(136000,168000))
+   if(day===plan.transport)add('Transport',between(36500,48500))
+   if(day===plan.utilities)add('Utilities',between(7400,22600))
+   const count=Math.floor(random()*(weekend?6:4)*plan.activity)
+   for(let j=0;j<count;j++)add(pick(everyday),Math.round(350+random()**2*12800))
+   if(random()<(weekend?0.22:0.09))add(pick(everyday),between(11000,53000))
+   if(random()<0.048)add(pick(['Shopping','Travel','Health','Education','Entertainment']),between(47000,159000))
+   if(traveling){
+    add('Dining',between(2700,13200))
+    add(pick(['Transport','Entertainment','Shopping']),between(4200,34000))
+    if(trips.includes(i)||random()<0.25)add('Travel',between(33000,137000))
    }
   }
   db.month=month.value='2026-12'
