@@ -2,9 +2,50 @@
 const {chromium}=require('playwright')
 const {pathToFileURL}=require('node:url')
 const {resolve}=require('node:path')
+async function yearChart(browser){
+ const page=await browser.newPage({viewport:{width:1740,height:1100},deviceScaleFactor:2,timezoneId:'America/Los_Angeles'})
+ await page.route(/^https?:/,route=>route.abort())
+ await page.clock.setFixedTime(new Date('2026-12-31T20:00:00Z'))
+ await page.goto(pathToFileURL(resolve('ui/index.html')).href)
+ await page.click('[data-setup="close"]')
+ await page.click('#theme')
+ await page.evaluate(()=>{
+  // Reproducible demo purchases with monthly bills and seasonal expenses.
+  let seed=727
+  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+  const rows=[],categories=['Dining','Groceries','Shopping','Entertainment','Transport','Health']
+  for(let i=0;i<365;i++){
+   const date=new Date(Date.UTC(2026,0,i+1)).toISOString().slice(0,10)
+   const day=Number(date.slice(-2))
+   const add=(cat,amount)=>rows.push({date,name:'Demo '+cat,cat,amount})
+   if(day===3)add('Housing',165000)
+   if(day===17)add('Transport',39000)
+   if(day===9)add('Utilities',Math.round(8500+random()*9500))
+   const count=Math.floor(random()*5)
+   for(let j=0;j<count;j++)add(categories[Math.floor(random()*categories.length)],Math.round(450+random()**2*10400))
+   if(random()<0.09)add('Shopping',Math.round(13000+random()*43000))
+   if([33,97,157,161,164,169,221,282,329,348].includes(i)){
+    add('Travel',Math.round(49000+random()*85000))
+    add('Entertainment',Math.round(8500+random()*38000))
+   }
+  }
+  db.month=month.value='2026-12'
+  db.targets={2026:2400000}
+  db.balances={'2025-12-31':600000,'2026-12-31':2284200}
+  db.statements=[{bank:'Chase',card:'1111',close:'2026-12-31',rows,gross:sum(rows)}]
+  zoomMonth=0;dailySpending=true;render()
+ })
+ if(await page.locator('#daily [data-day]').count()!==365)throw Error('Expected the full year')
+ await page.mouse.move(1,1)
+ await page.locator('article.balance').screenshot({path:'docs/screenshots/daily-spending-year.png'})
+ await page.close()
+}
+
 ;(async()=>{
  const browser=await chromium.launch({channel:'chrome'})
  try{
+ await yearChart(browser)
+ if(process.argv.includes('--year-only'))return
  const p=await browser.newPage({viewport:{width:1280,height:956},timezoneId:'America/Los_Angeles'})
  await p.route(/^https?:/,route=>route.abort())
  await p.clock.setFixedTime(new Date('2026-06-24T20:00:00Z'))

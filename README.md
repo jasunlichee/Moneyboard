@@ -14,6 +14,12 @@ Moneyboard is a macOS spending dashboard built with Tauri, Rust, JavaScript and 
 
 Choose a month or a full year. Each bar stacks that day’s categories from largest to smallest. Hover to see the amounts, or click a day to filter purchases. Switch to **Bank balance** to see posted checking balances alongside the savings target.
 
+#### Full year in dark mode
+
+The tallest bars make recurring bills and one-time expenses easy to spot across all 12 months. Select a month below the chart to zoom in.
+
+![Full-year Daily Spending chart in dark mode with daily category stacks from January through December](docs/screenshots/daily-spending-year.png)
+
 ### Monthlies
 
 Plan income from multiple jobs and reserve money for rent, subscriptions and other bills. Moneyboard matches imported charges to planned expenses and suggests repeat charges for review.
