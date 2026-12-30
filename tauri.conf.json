@@ -1,0 +1,42 @@
+{
+  "productName": "Moneyboard",
+  "version": "0.1.0",
+  "identifier": "local.moneyboard.desktop",
+  "build": {
+    "frontendDist": "ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "Moneyboard",
+        "width": 1210,
+        "height": 830,
+        "minWidth": 950,
+        "minHeight": 650,
+        "dragDropEnabled": false,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "trafficLightPosition": {
+          "x": 20,
+          "y": 16
+        }
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' ipc: http://ipc.localhost https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com",
+      "capabilities": [
+        {
+          "identifier": "main-titlebar",
+          "windows": [
+            "main"
+          ],
+          "permissions": [
+            "core:window:allow-start-dragging",
+            "core:window:allow-internal-toggle-maximize"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,29 @@
+target/
+Moneyboard.app/
+gen/
+
+# Local settings and financial data
+/ui/thrifty-firebase.json
+.env
+.env.*
+*.pem
+*.p12
+*.key
+*serviceAccount*.json
+*.pdf
+*.PDF
+*.csv
+*.ofx
+*.qfx
+*.sqlite*
+*.log
+.DS_Store
+node_modules/
+
+# Local regression suites tied to personal statement samples
+/tests/monthlies.cjs
+/tests/verify.cjs
+/tests/folder.cjs
+/tests/merchants.cjs
+/tests/library.cjs
+/tests/balances.cjs

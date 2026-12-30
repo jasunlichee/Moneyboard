@@ -1,0 +1,33 @@
+.wordmark{margin-bottom:21px}
+.wordmark small{display:block;margin:3px 0 0 21px;font-size:11px;font-weight:500;letter-spacing:.15px;color:#bdd4c9}
+#openSetup{display:block;text-align:left;background:transparent;color:#e3efe9;margin-bottom:6px}
+.undoBill,.setupExisting{background:#eaf4ee;border-radius:10px;margin:10px 0;padding:9px 12px;font-size:13px}
+#setup{width:min(710px,94vw);max-height:92vh;padding:0;border:1px solid #8d9b912b;border-radius:24px;color:inherit;background:#fff;box-shadow:0 24px 90px #03160e33}
+#setup::backdrop{background:#051a18a6;backdrop-filter:blur(6px)}
+#setupForm{padding:28px 32px}
+.setupTop,.setupActions,.setupFolder,.setupBanks,.setupBanks>div,.setupTop>div{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.setupTop>div{font-size:19px;font-weight:700;letter-spacing:-.6px}
+#setup ol,.setupTotals{list-style:none;display:flex;gap:9px;padding:0;margin:24px 0 30px}
+#setup li{flex:1;border-top:4px solid #81978c33;padding:9px 0 0;color:#83918c;font-size:12px}
+#setup li.reached{border-color:#35ae78;color:inherit;font-weight:600}
+#setupTitle{font-size:27px;letter-spacing:-.9px;margin-bottom:10px;outline:none}
+.setupContent{min-height:213px}
+.setupContent p{margin:8px 0 20px}
+.setupRow,.setupSavings{display:grid;align-items:end;grid-template-columns:1.35fr 1fr 1.14fr 33px;gap:10px;margin-bottom:12px}
+.setupSavings{grid-template-columns:1fr 1.1fr .62fr}
+#setup label{min-width:0}
+#setup input,#setup select{width:100%;height:41px;margin-top:6px;padding:9px;font-size:14px}
+.setupRow button{padding:0;height:41px;font-size:21px}
+#setup .subtle,.setupRow button{background:transparent;color:inherit}
+#setup .next{background:#15583f;color:white;padding:12px 20px}
+.setupTotals,.setupFolder{background:#eff6f1;border-radius:14px;padding:17px 19px;margin:20px 0}
+.setupTotals>div{flex:1}
+.setupTotals b,.setupBanks small{display:block}
+.setupTotals b{font-size:19px;margin-top:3px}
+.setupBanks{margin:22px 0;font-size:13px}
+.setupFolder code{font-size:14px;font-weight:600}
+#setupError{color:#b94130}
+.dark #setup{background:#151f30}
+.dark .setupTotals,.dark .setupFolder,.dark .undoBill,.dark .setupExisting{background:#203249}
+.dark #setup .next{background:#92e4bd;color:#0b352d}
+.dark #setupError{color:#ffada2}

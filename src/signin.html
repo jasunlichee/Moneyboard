@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Connect Thrifty to Moneyboard</title>
+<style>body{background:#eef4ef;color:#17362f;font:16px system-ui;line-height:1.5}main{max-width:410px;margin:14vh auto;background:white;border-radius:24px;padding:38px}button{font:inherit;background:#154536;color:white;padding:12px 20px;border:none;border-radius:12px;cursor:pointer}button:disabled{opacity:.6}small{color:#48655a}</style>
+<main><small>Moneyboard &nbsp; / &nbsp; Thrifty</small><h1>Connect your account</h1><p id="status" role="status">Use the same sign-in method as on your phone. You’ll review sync in Moneyboard.</p><button disabled id="go">Loading Firebase…</button></main>
+<script type="module">
+const key=location.hash.slice(1),provider='PROVIDER_NAME',cfg=PUBLIC_CONFIG
+history.replaceState(null,'','/')
+const go=document.querySelector('#go'),message=document.querySelector('#status')
+try{
+ if(!/^[a-f0-9]{64}$/.test(key))throw Error()
+ const {initializeApp}=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js')
+ const {initializeAuth,inMemoryPersistence,browserPopupRedirectResolver,signInWithPopup,GoogleAuthProvider,OAuthProvider}=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js')
+ const auth=initializeAuth(initializeApp({...cfg,authDomain:cfg.projectId+'.firebaseapp.com'}),{persistence:inMemoryPersistence,popupRedirectResolver:browserPopupRedirectResolver})
+ const idp=provider==='google'?new GoogleAuthProvider():new OAuthProvider('apple.com')
+ if(provider==='google')idp.setCustomParameters({prompt:'select_account'})
+ else idp.addScope('email')
+ go.disabled=false
+ go.textContent='Continue with '+(provider==='google'?'Google':'Apple')
+ go.onclick=async()=>{
+  go.disabled=true
+  try{
+   const {user}=await signInWithPopup(auth,idp)
+   const res=await fetch('/session',{method:'POST',headers:{'Content-Type':'application/json','X-Moneyboard':key},body:JSON.stringify({idToken:await user.getIdToken(),refreshToken:user.refreshToken,expiresIn:3600})})
+   if(!res.ok)throw Error()
+   go.hidden=true
+   message.textContent='Return to Moneyboard to review the account. You can close this tab.'
+  }catch(e){go.disabled=false;message.textContent='Sign-in did not finish. '+(e.code||'Reopen sign-in from Moneyboard.') }
+ }
+}catch{message.textContent='Open sign-in again from Moneyboard and check your internet connection.'}
+</script></html>
