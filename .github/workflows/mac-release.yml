@@ -1,0 +1,42 @@
+name: Publish Mac download
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build from a clean checkout without Thrifty settings
+        run: |
+          test ! -e ui/thrifty-firebase.json
+          test -z "$(git status --porcelain --ignored -- ui)"
+          cargo fetch --locked
+          sh package.sh
+          sh scripts/dmg.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-download
+          path: target/Moneyboard.dmg
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: mac-download
+      - name: Publish the verified disk image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          shasum -a 256 Moneyboard.dmg > Moneyboard.dmg.sha256
+          gh release create "$GITHUB_REF_NAME" Moneyboard.dmg Moneyboard.dmg.sha256 \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "Moneyboard $GITHUB_REF_NAME for Apple silicon" \
+            --notes "Download **Moneyboard.dmg** below. Open it and drag Moneyboard to Applications. This offline build has no Thrifty sync and is ad hoc signed without Apple notarization. See the [installation guide](https://github.com/$GITHUB_REPOSITORY#download-and-install) for first launch help."

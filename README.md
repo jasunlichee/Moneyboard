@@ -1,8 +1,28 @@
 # Moneyboard
 
-Moneyboard is a macOS spending dashboard built with Tauri, Rust, JavaScript and Apple’s PDFKit. Import monthly PDF statements, see where your money went, and work out how much you can spend while staying on track for a year-end bank balance.
+Moneyboard helps you see where your money went, plan monthly bills and decide how much you can spend while staying on track for a year-end savings goal.
 
-**Supported statements** include Chase credit cards, Citi Costco, Wells Fargo credit cards and Wells Fargo Everyday Checking. Parsing runs on your Mac. Thrifty sync is optional.
+## Download and install
+
+**[Download Moneyboard for Mac (.dmg)](https://github.com/jasunlichee/Moneyboard/releases/latest/download/Moneyboard.dmg)** · [All releases](https://github.com/jasunlichee/Moneyboard/releases)
+
+Requires a Mac with **Apple silicon**. Check **Apple menu → About This Mac** for an Apple M-series chip. No developer tools, account or bank login required.
+
+1. Open **Moneyboard.dmg** in Downloads.
+2. Drag **Moneyboard** onto the **Applications** folder in the window that opens.
+3. Eject the Moneyboard disk in Finder, then open **Moneyboard** from Applications.
+
+> **If macOS can’t verify the developer**
+> This build is ad hoc signed and hasn’t been notarized by Apple. Only proceed if you trust this release and downloaded it from this repository. After trying to open the app, go to **System Settings → Privacy & Security**, scroll to **Security**, and choose **Open Anyway** for Moneyboard. [Apple’s guide to opening apps safely](https://support.apple.com/en-us/102445)
+
+### Set up your first month
+
+1. Follow the setup guide to enter take-home pay, pay frequency, bills and due dates. Add your current balance and year-end goal if you want to track savings. You can skip setup and return later.
+2. Download unlocked monthly PDF statements from your bank. Moneyboard supports **Chase credit cards, Citi Costco, Wells Fargo credit cards and Wells Fargo Everyday Checking**.
+3. Choose **Statements → Open folder** and drop the PDFs directly into the folder that opens. Moneyboard checks every five seconds while open and leaves your files in place.
+4. Check **Statements** for import errors, then open **Overview** and select a month to explore your spending. Include a checking statement to see daily bank balances.
+
+**Privacy** — The download works offline and keeps your records on this Mac. It does not include Thrifty sync. Keep your original PDFs as a backup.
 
 ![Daily spending with stacked category bars for June](docs/screenshots/daily-spending.png)
 
@@ -37,18 +57,6 @@ Set a year-end balance and a monthly spending cap. Moneyboard reserves bills and
 Choose an existing category or create one with an icon and color. Review similar purchases across accounts, select the ones to change, and optionally remember the merchant for future imports.
 
 ![Change category dialog with selectable matching purchases](docs/screenshots/categories.png)
-
-## Build on macOS
-
-Install Xcode with its command-line tools, stable Rust and Node.js. From the repository root, run the following commands.
-
-```sh
-cargo fetch --locked
-sh package.sh
-open Moneyboard.app
-```
-
-The build uses local ad hoc signing. The default checkout works offline after dependencies are installed. It does not include a Firebase configuration.
 
 ## First launch
 
@@ -108,13 +116,27 @@ Recurring charges use the selected month and previous month when the latest acco
 Service and bank icons are cached locally from public site favicons. Brand marks belong to their respective owners. No remote icon requests are made at runtime.
 
 
-## Optional Thrifty sync
+## For developers
+
+### Build on macOS
+
+Install Xcode with its command-line tools, stable Rust and Node.js. From the repository root, run the following commands.
+
+```sh
+cargo fetch --locked
+sh package.sh
+open Moneyboard.app
+```
+
+The build uses local ad hoc signing. The default checkout works offline after dependencies are installed. It does not include a Firebase configuration.
+
+### Optional Thrifty sync
 
 This integration needs a compatible Thrifty iOS app and Firebase project. To enable it, create the ignored file `ui/thrifty-firebase.json` locally with the Firebase client configuration fields `apiKey` and `projectId`, then rebuild. The browser sign-in page in `src/signin.html` reads the same client configuration. Never use service account credentials or private keys. Firebase client settings are bundled into configured builds. Keep those builds private.
 
 Review [the owner-only Firestore rules](firestore.rules) before enabling sync. Deploy them separately to your own project, preserving any other required rules.
 
-### Try syncing
+#### Try syncing
 
 1. Open the updated Thrifty iOS app and sign in. Finish account setup there first.
 2. Choose **Connect Thrifty** in Moneyboard. Use the same Google, Apple or email/password sign-in as on the phone. Google and Apple use Firebase in the system browser. The localhost handoff expires after three minutes.
@@ -126,7 +148,7 @@ The optional history switch sends parsed statement rows, bank names, last four d
 
 The desktop uses Firebase Auth and Firestore REST with the user's ID token. The iOS listener uses the same users/{uid} profile and users/{uid}/statements collection. Access must be limited to the authenticated owner in Firestore rules. This repository does not deploy rules. Google and Apple require localhost to remain authorized, the Firebase hosted auth handler and provider web configuration. The desktop sign-in session stays in memory. The browser may independently retain its own provider sign-in.
 
-## Development checks
+### Development checks
 
 Rust tests cover folder changes and the local browser callback. The UI tests use Playwright with Google Chrome and synthetic fixtures. Run them from the project root.
 
